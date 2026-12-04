@@ -104,8 +104,10 @@ The browser test uses Playwright with an emulated Pixel 7, a stubbed `navigator.
 2. **Syllables to a timeline.** Vowel bursts last 90 ms (short) or 170 ms (long), consonants are clicks (14 ms), hisses (38 ms) or hums (28 ms), spaces pause 90 ms, commas 220 ms, full stops 380 ms. Stressed syllables are stronger. `?` lengthens the last vowel and `!` is louder.
 3. **Timeline to outputs.** The same timeline becomes a vibration pattern (pulse trains), a Web Audio buzz (sawtooth carrier at 150 to 250 Hz with vowel-ish formant filters) and the waveform.
 
-## Credit
+## Credit and citation
+
+Haptic Talk is by [Prafull Joshi](https://github.com/PrafullJ0shi). If you use it, please cite the repository. The metadata is in [`CITATION.cff`](CITATION.cff); GitHub shows a **Cite this repository** button on the [repo page](https://github.com/PrafullJ0shi/haptic-talk). A one-page write-up, including a BibTeX snippet, is in [docs/PORTFOLIO.md](docs/PORTFOLIO.md).
 
 Inspired by [os6/nospeaker](https://github.com/os6/nospeaker), a Mac app that makes a trackpad "talk" with its haptic motor, and by [Cody Collier's post about it](https://x.com/codycollier/status/2124505859883716918). No code from that project is used.
 
-Fonts are subsets of IBM Plex Serif and IBM Plex Sans (SIL Open Font License). Design notes are in [DESIGN.md](DESIGN.md). Licence: MIT.
+Fonts are subsets of IBM Plex Serif and IBM Plex Sans (SIL Open Font License). Design notes are in [DESIGN.md](DESIGN.md). Licence: MIT. Copyright (c) 2026 Prafull Joshi.
