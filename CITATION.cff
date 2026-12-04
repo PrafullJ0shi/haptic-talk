@@ -8,8 +8,16 @@ authors:
     given-names: Prafull
     website: "https://github.com/PrafullJ0shi"
 version: "1.0.0"
+doi: 10.5281/zenodo.24830955
 date-released: "2026-12-04"
 license: MIT
+identifiers:
+  - description: "The archived snapshot of version 1.0.0."
+    type: doi
+    value: 10.5281/zenodo.24830955
+  - description: "The concept DOI, which always resolves to the latest version."
+    type: doi
+    value: 10.5281/zenodo.24830954
 repository-code: "https://github.com/PrafullJ0shi/haptic-talk"
 url: "https://prafullj0shi.github.io/haptic-talk/"
 keywords:

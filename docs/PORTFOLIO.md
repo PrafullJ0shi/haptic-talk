@@ -57,13 +57,14 @@ Real vibration works only in Chrome on Android, and only while the page is visib
 
 Plain text:
 
-> Joshi, P. (2026). Haptic Talk (Version 1.0.0) [Computer software]. https://github.com/PrafullJ0shi/haptic-talk
+> Joshi, P. (2026). Haptic Talk (Version 1.0.0) [Computer software]. https://doi.org/10.5281/zenodo.24830955
 
 BibTeX:
 
 ```bibtex
 @software{Joshi_Haptic_Talk_2026,
   author  = {Joshi, Prafull},
+  doi     = {10.5281/zenodo.24830955},
   title   = {{Haptic Talk}},
   url     = {https://github.com/PrafullJ0shi/haptic-talk},
   version = {1.0.0},
@@ -72,7 +73,7 @@ BibTeX:
 }
 ```
 
-The same metadata is in [`CITATION.cff`](../CITATION.cff) at the root of the repository. GitHub shows a "Cite this repository" button on the repo page.
+The same metadata is in [`CITATION.cff`](../CITATION.cff) at the root of the repository. GitHub shows a "Cite this repository" button on the repo page. This version is archived at [doi.org/10.5281/zenodo.24830955](https://doi.org/10.5281/zenodo.24830955). The concept DOI [10.5281/zenodo.24830954](https://doi.org/10.5281/zenodo.24830954) always points to the latest version.
 
 ## Contact
 

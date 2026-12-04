@@ -4,6 +4,7 @@
 [![No build step](https://img.shields.io/badge/build-none%2C%20plain%20HTML%2FCSS%2FJS-1B1A18)](#run-it-locally)
 [![Works offline](https://img.shields.io/badge/PWA-works%20offline-1B1A18)](#how-to-use-it)
 [![Main target: Android Chrome](https://img.shields.io/badge/main%20target-Android%20Chrome-A3123A)](#limits)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24830955.svg)](https://doi.org/10.5281/zenodo.24830955)
 
 **Live app: https://prafullj0shi.github.io/haptic-talk/**
 
@@ -107,6 +108,10 @@ The browser test uses Playwright with an emulated Pixel 7, a stubbed `navigator.
 ## Credit and citation
 
 Haptic Talk is by [Prafull Joshi](https://github.com/PrafullJ0shi). If you use it, please cite the repository. The metadata is in [`CITATION.cff`](CITATION.cff); GitHub shows a **Cite this repository** button on the [repo page](https://github.com/PrafullJ0shi/haptic-talk). A one-page write-up, including a BibTeX snippet, is in [docs/PORTFOLIO.md](docs/PORTFOLIO.md).
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24830955.svg)](https://doi.org/10.5281/zenodo.24830955)
+
+This version is archived at [doi.org/10.5281/zenodo.24830955](https://doi.org/10.5281/zenodo.24830955). The concept DOI [10.5281/zenodo.24830954](https://doi.org/10.5281/zenodo.24830954) always points to the latest version.
 
 Inspired by [os6/nospeaker](https://github.com/os6/nospeaker), a Mac app that makes a trackpad "talk" with its haptic motor, and by [Cody Collier's post about it](https://x.com/codycollier/status/2124505859883716918). No code from that project is used.
 
