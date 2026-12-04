@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haptic Talk: feel sound and text through your phone</title>
+<meta name="description" content="Feel typed text, the sound of a room, and sound alerts as vibration on your phone. Works offline. Nothing is uploaded.">
+<meta name="theme-color" content="#F6F2EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the tools</a>
+<header class="masthead">
+  <p class="eyebrow">Haptic Talk &middot; Technical note</p>
+  <h1>Feel sound and text through your phone</h1>
+  <p class="lede">Text, room sound and sound alerts as vibration and a live waveform. Made for people who are deaf or hard of hearing, and useful in any loud or silent place.</p>
+  <p id="cap-status" class="status" role="status">Checking this browser&hellip;</p>
+  <p id="cap-detail" class="note"></p>
+  <button id="install" class="btn btn-secondary" type="button" hidden>Install on this device</button>
+</header>
+
+<main id="main">
+  <section id="panel-text" class="panel" role="tabpanel" aria-labelledby="tab-text">
+    <h2><span class="num">1</span> Feel text</h2>
+    <p class="note">Type or pick a phrase. Each syllable becomes a burst, consonants become clicks, spaces and punctuation become pauses, stressed syllables are stronger. English rhythm rules.</p>
+
+    <label class="field" for="text-in">Text to feel <span id="text-count" class="count">0 of 400</span></label>
+    <textarea id="text-in" rows="3" maxlength="400" spellcheck="false">Hello, how are you?</textarea>
+
+    <label class="field" for="preset">Phrases</label>
+    <select id="preset">
+      <option value="">Choose a phrase</option>
+      <option>Hello, how are you?</option>
+      <option>Someone is at the door.</option>
+      <option>Help, please call me!</option>
+      <option>Thank you very much.</option>
+      <option>I am on my way. Wait for me.</option>
+      <option>Where is the nearest hospital?</option>
+      <option>The quick brown fox jumps over the lazy dog.</option>
+    </select>
+
+    <div class="actionbar"><button id="play" class="btn btn-primary" type="button">Play</button></div>
+    <figure>
+      <canvas id="scope-text" class="scope" role="img" aria-label="Waveform of the signal being sent to the outputs"></canvas>
+      <figcaption><b>Fig. 1.</b> Top: the signal sent to the outputs over the last 250 ms. Bottom: the whole phrase as bars, with the playhead in red.</figcaption>
+    </figure>
+    <p id="now-words" class="words" aria-live="off"></p>
+
+    <h3>Settings</h3>
+    <fieldset class="seg">
+      <legend>Output</legend>
+      <label><input type="radio" name="out" value="vibrate"><span>Vibrate</span></label>
+      <label><input type="radio" name="out" value="audio"><span>Buzz audio</span></label>
+      <label><input type="radio" name="out" value="both"><span>Both</span></label>
+    </fieldset>
+
+    <div class="sliders">
+      <label class="slider" for="speed"><span>Speed</span><output id="speed-o">1.0x</output></label>
+      <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1">
+      <label class="slider" for="pitch"><span>Carrier pitch (audio)</span><output id="pitch-o">200 Hz</output></label>
+      <input id="pitch" type="range" min="150" max="250" step="5" value="200">
+      <label class="slider" for="intensity"><span>Intensity</span><output id="intensity-o">80%</output></label>
+      <input id="intensity" type="range" min="20" max="100" step="5" value="80">
+    </div>
+
+    <div class="row">
+      <button id="test-vib" class="btn btn-secondary" type="button">Test vibration</button>
+      <p id="test-result" class="note" role="status"></p>
+    </div>
+
+    <h3>Pattern</h3>
+    <p id="pattern-meta" class="note"></p>
+    <pre id="pattern-out" class="pattern" tabindex="0"></pre>
+    <button id="copy" class="btn btn-secondary" type="button">Copy pattern</button>
+  </section>
+
+  <section id="panel-live" class="panel" role="tabpanel" aria-labelledby="tab-live" hidden>
+    <h2><span class="num">2</span> Feel the room</h2>
+    <p class="note">Your phone listens and vibrates in step with the loudness around you. Sound is analysed in this tab only. It is not recorded, saved or sent anywhere by this app.</p>
+
+    <label class="check"><input id="live-vib" type="checkbox" checked><span>Vibrate with the loudness</span></label>
+    <label class="slider" for="live-sens"><span>Sensitivity</span><output id="live-sens-o">0</output></label>
+    <input id="live-sens" type="range" min="-6" max="6" step="1" value="0">
+
+    <div class="actionbar"><button id="live-go" class="btn btn-primary" type="button">Start listening</button></div>
+    <p id="live-status" class="status" role="status">Not listening.</p>
+
+    <figure>
+      <canvas id="scope-live" class="scope" role="img" aria-label="Live microphone waveform and the last six seconds of loudness"></canvas>
+      <figcaption><b>Fig. 2.</b> Top: the microphone waveform now. Bottom: loudness over the last 6 s. Loudness 0% is the quiet floor of this room.</figcaption>
+    </figure>
+    <p class="meter">Loudness <output id="live-level">0%</output></p>
+
+    <h3>Live captions</h3>
+    <p class="note" id="cap-note">Captions use your browser&rsquo;s own speech recognition, where it exists.</p>
+    <label class="check"><input id="cap-online" type="checkbox"><span>Allow my browser&rsquo;s online speech service if on-device recognition is not available. In Chrome this sends the audio to Google.</span></label>
+    <button id="cap-go" class="btn btn-secondary" type="button">Start captions</button>
+    <p id="cap-live-status" class="note" role="status"></p>
+    <div id="captions" class="captions" aria-live="polite"><span id="cap-final"></span><span id="cap-interim"></span></div>
+  </section>
+
+  <section id="panel-alerts" class="panel" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+    <h2><span class="num">3</span> Sound alerts</h2>
+    <p class="note"><b>A rough helper, not a safety device.</b> It looks at loudness and pitch on this phone and guesses. It can miss sounds and it can be wrong. Do not use it instead of smoke alarms, carbon monoxide alarms or medical alert devices.</p>
+
+    <label class="slider" for="alert-sens"><span>Sensitivity</span><output id="alert-sens-o">0</output></label>
+    <input id="alert-sens" type="range" min="-6" max="6" step="1" value="0">
+
+    <div class="actionbar"><button id="alert-go" class="btn btn-primary" type="button">Start watching</button></div>
+    <p id="alert-status" class="status" role="status">Not watching.</p>
+    <div id="banner" class="banner" role="alert" hidden></div>
+
+    <ul id="alert-list" class="alerts"></ul>
+
+    <figure>
+      <canvas id="scope-alerts" class="scope" role="img" aria-label="Live waveform and loudness with detected sounds marked in red"></canvas>
+      <figcaption><b>Fig. 3.</b> Loudness over the last 6 s. A red bar marks a detected sound.</figcaption>
+    </figure>
+
+    <h3>Recent</h3>
+    <ol id="alert-log" class="log"><li class="note">Nothing detected yet.</li></ol>
+  </section>
+
+  <section class="about" aria-labelledby="about-h">
+    <h2 id="about-h"><span class="num">4</span> How it works</h2>
+    <figure>
+<!--PIPELINE-START-->
+<div class="figwrap">
+<svg id="pipeline" class="pipeline" viewBox="0 0 960 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pipeline-title pipeline-desc" width="960" height="440">
+<title id="pipeline-title">How Haptic Talk turns text and sound into touch</title>
+<desc id="pipeline-desc">Typed text goes through syllables and the microphone goes through level and bands; both become one envelope that drives the buzz audio, the waveform and the vibration pulses, and the microphone path also feeds an alert detector that triggers vibration.</desc>
+<defs><marker id="pipeline-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="var(--ht-muted, #5D5A53)"/></marker></defs>
+<rect width="960" height="440" fill="var(--ht-paper, #F6F2EA)"/>
+<path d="M200,84 L264,84" fill="none" stroke="var(--ht-muted, #5D5A53)" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+<path d="M200,308 L264,308" fill="none" stroke="var(--ht-muted, #5D5A53)" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+<path d="M432,320 L496,320" fill="none" stroke="var(--ht-muted, #5D5A53)" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+<path d="M664,196 L760,196" fill="none" stroke="var(--ht-muted, #5D5A53)" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+<path d="M664,320 L760,320" fill="none" stroke="var(--ht-muted, #5D5A53)" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+<path d="M348,120 L348,176 Q348,184 356,184 L496,184" fill="none" stroke="var(--ht-muted, #5D5A53)" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+<path d="M348,272 L348,216 Q348,208 356,208 L496,208" fill="none" stroke="var(--ht-muted, #5D5A53)" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+<path d="M664,178 L704,178 Q712,178 712,170 L712,92 Q712,84 720,84 L760,84" fill="none" stroke="var(--ht-muted, #5D5A53)" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+<path d="M664,214 L704,214 Q712,214 712,222 L712,288 Q712,296 720,296 L760,296" fill="none" stroke="var(--ht-muted, #5D5A53)" stroke-width="1.5" marker-end="url(#pipeline-arrow)"/>
+<rect x="32" y="48" width="168" height="72" fill="var(--ht-paper, #F6F2EA)"/>
+<rect x="32" y="48" width="168" height="72" rx="6" fill="var(--ht-input, #E9E5DB)" stroke="var(--ht-muted, #5D5A53)" stroke-width="1"/>
+<text x="48" y="80" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="var(--ht-ink, #1B1A18)">Typed text</text>
+<text x="48" y="100" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="var(--ht-muted, #5D5A53)">Feel text tab</text>
+<rect x="264" y="48" width="168" height="72" fill="var(--ht-paper, #F6F2EA)"/>
+<rect x="264" y="48" width="168" height="72" rx="6" fill="var(--ht-box, #FFFFFF)" stroke="var(--ht-ink, #1B1A18)" stroke-width="1"/>
+<text x="280" y="80" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="var(--ht-ink, #1B1A18)">Syllables</text>
+<text x="280" y="100" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="var(--ht-muted, #5D5A53)">rule-based, English</text>
+<rect x="32" y="272" width="168" height="72" fill="var(--ht-paper, #F6F2EA)"/>
+<rect x="32" y="272" width="168" height="72" rx="6" fill="var(--ht-input, #E9E5DB)" stroke="var(--ht-muted, #5D5A53)" stroke-width="1"/>
+<text x="48" y="304" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="var(--ht-ink, #1B1A18)">Microphone</text>
+<text x="48" y="324" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="var(--ht-muted, #5D5A53)">Room, Alerts tabs</text>
+<rect x="264" y="272" width="168" height="72" fill="var(--ht-paper, #F6F2EA)"/>
+<rect x="264" y="272" width="168" height="72" rx="6" fill="var(--ht-box, #FFFFFF)" stroke="var(--ht-ink, #1B1A18)" stroke-width="1"/>
+<text x="280" y="304" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="var(--ht-ink, #1B1A18)">Level + bands</text>
+<text x="280" y="324" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="var(--ht-muted, #5D5A53)">dB, bands, pitch</text>
+<rect x="496" y="160" width="168" height="72" fill="var(--ht-paper, #F6F2EA)"/>
+<rect x="496" y="160" width="168" height="72" rx="6" fill="var(--ht-tint, #F3DDE3)" stroke="var(--ht-accent, #A3123A)" stroke-width="2"/>
+<text x="512" y="192" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="var(--ht-ink, #1B1A18)">Envelope</text>
+<text x="512" y="212" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="var(--ht-muted, #5D5A53)">loudness over time</text>
+<rect x="496" y="272" width="168" height="72" fill="var(--ht-paper, #F6F2EA)"/>
+<rect x="496" y="272" width="168" height="72" rx="6" fill="var(--ht-box, #FFFFFF)" stroke="var(--ht-ink, #1B1A18)" stroke-width="1"/>
+<text x="512" y="304" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="var(--ht-ink, #1B1A18)">Alert detector</text>
+<text x="512" y="324" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="var(--ht-muted, #5D5A53)">heuristic rules</text>
+<rect x="760" y="48" width="168" height="72" fill="var(--ht-paper, #F6F2EA)"/>
+<rect x="760" y="48" width="168" height="72" rx="6" fill="var(--ht-box, #FFFFFF)" stroke="var(--ht-ink, #1B1A18)" stroke-width="1"/>
+<text x="776" y="80" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="var(--ht-ink, #1B1A18)">Buzz audio</text>
+<text x="776" y="100" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="var(--ht-muted, #5D5A53)">150-250 Hz carrier</text>
+<rect x="760" y="160" width="168" height="72" fill="var(--ht-paper, #F6F2EA)"/>
+<rect x="760" y="160" width="168" height="72" rx="6" fill="var(--ht-box, #FFFFFF)" stroke="var(--ht-ink, #1B1A18)" stroke-width="1"/>
+<text x="776" y="192" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="var(--ht-ink, #1B1A18)">Waveform</text>
+<text x="776" y="212" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="var(--ht-muted, #5D5A53)">canvas, in sync</text>
+<rect x="760" y="272" width="168" height="72" fill="var(--ht-paper, #F6F2EA)"/>
+<rect x="760" y="272" width="168" height="72" rx="6" fill="var(--ht-tint, #F3DDE3)" stroke="var(--ht-accent, #A3123A)" stroke-width="2"/>
+<text x="776" y="304" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="14" font-weight="600" fill="var(--ht-ink, #1B1A18)">Vibrate pulses</text>
+<text x="776" y="324" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="var(--ht-muted, #5D5A53)">navigator.vibrate</text>
+<rect x="32" y="392" width="16" height="16" rx="2" fill="var(--ht-input, #E9E5DB)" stroke="var(--ht-muted, #5D5A53)" stroke-width="1"/>
+<text x="56" y="405" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="12" fill="var(--ht-muted, #5D5A53)">Input</text>
+<rect x="123" y="392" width="16" height="16" rx="2" fill="var(--ht-box, #FFFFFF)" stroke="var(--ht-ink, #1B1A18)" stroke-width="1"/>
+<text x="147" y="405" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="12" fill="var(--ht-muted, #5D5A53)">Process or output</text>
+<rect x="298" y="392" width="16" height="16" rx="2" fill="var(--ht-tint, #F3DDE3)" stroke="var(--ht-accent, #A3123A)" stroke-width="1"/>
+<text x="322" y="405" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="12" fill="var(--ht-muted, #5D5A53)">Shared envelope and the felt result</text>
+</svg>
+</div>
+<!--PIPELINE-END-->
+      <figcaption><b>Fig. 4.</b> One envelope drives every output. Typed text and the microphone are the two inputs.</figcaption>
+    </figure>
+
+    <h2><span class="num">5</span> Limits</h2>
+    <table class="limits">
+      <thead><tr><th scope="col">Device</th><th scope="col">Vibration</th><th scope="col">Buzz audio, waveform</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Android, Chrome</th><td>Yes. Main target.</td><td>Yes</td></tr>
+        <tr><th scope="row">iPhone, Safari</th><td>No. Safari has no Vibration API.</td><td>Yes</td></tr>
+        <tr><th scope="row">Laptop or desktop</th><td>No motor. Some browsers expose the API anyway, with nothing to feel.</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+    <ul class="plain">
+      <li>The web cannot reach a laptop trackpad motor. This is not the Mac app that inspired it.</li>
+      <li>The Vibration API only switches the motor on and off. Strength is made by quick on-off pulses, so it feels rougher than a real haptic engine.</li>
+      <li>Android pauses vibration when the screen is off or the page is hidden. Keep the screen on. The app asks the phone to stay awake while listening.</li>
+      <li>Captions and the loudness meter can fight over the microphone on some Android phones. If the meter freezes, turn captions off.</li>
+      <li>Syllable rules are for English. Other scripts get one beat per letter.</li>
+    </ul>
+
+    <h2><span class="num">6</span> Privacy</h2>
+    <p>This app has no server and makes no network calls of its own after it loads. Microphone sound is analysed in the page and thrown away. The only exception is the optional online captions above, which belong to your browser, not to this app, and which stay off until you allow them.</p>
+  </section>
+</main>
+
+<footer>
+  <p><b>Not a certified safety or medical device.</b> Sound alerts are a guess from loudness and pitch. Keep working smoke alarms and medical alert devices.</p>
+  <p>Inspired by <a href="https://github.com/os6/nospeaker">os6/nospeaker</a>. Source on <a href="https://github.com/PrafullJ0shi/haptic-talk">GitHub</a>. Fonts: IBM Plex, SIL OFL.</p>
+</footer>
+
+<nav class="tabs" role="tablist" aria-label="Mode">
+  <button id="tab-text" role="tab" aria-selected="true" aria-controls="panel-text" type="button">Feel text</button>
+  <button id="tab-live" role="tab" aria-selected="false" aria-controls="panel-live" type="button" tabindex="-1">Feel the room</button>
+  <button id="tab-alerts" role="tab" aria-selected="false" aria-controls="panel-alerts" type="button" tabindex="-1">Sound alerts</button>
+</nav>
+
+<script src="js/timeline.js"></script>
+<script src="js/detector.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/mic.js"></script>
+<script src="js/captions.js"></script>
+<script src="js/scope.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

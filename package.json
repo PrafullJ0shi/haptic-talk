@@ -1,0 +1,13 @@
+{
+  "name": "haptic-talk",
+  "version": "1.0.0",
+  "description": "Feel text, room sound and sound alerts as vibration in the browser. No build step.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/unit.test.js",
+    "test:browser": "python3 tests/browser.py",
+    "serve": "python3 -m http.server 8000"
+  },
+  "author": "Prafull Joshi"
+}
